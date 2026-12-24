@@ -143,7 +143,7 @@ dialog ul{list-style:none;margin-bottom:18px}dialog li{padding:8px 0;border-top:
 .dunkel .farbe{opacity:.16}
 .kegel{position:absolute;left:0;top:0;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .9s ease .15s}
 .dunkel .kegel{opacity:1}
-.kegel i{position:absolute;border-radius:0;background:radial-gradient(circle closest-side,rgba(255,226,150,.2) 0,rgba(255,206,110,.12) 38%,rgba(120,80,40,.3) 58%,rgba(9,14,46,.8) 80%,rgba(9,14,46,.965) 100%);box-shadow:0 0 0 250vmax rgba(9,14,46,.965)}
+.kegel{transform-origin:0 0;will-change:transform}.kegel i{position:absolute}
 .glut{position:absolute;font-weight:700;line-height:1;transform:translate(-50%,-50%) rotate(var(--dreh));color:#eafff6;opacity:0;pointer-events:none;text-shadow:0 0 6px #8effd6,0 0 18px #35f0b4,0 0 44px #12c79a,0 0 80px #0aa98c}
 .glut.da{animation:zuend .9s ease both}
 @keyframes zuend{0%{filter:brightness(1)}30%{filter:brightness(2.2);scale:1.25}100%{filter:brightness(1);scale:1}}
@@ -801,7 +801,7 @@ function taschenlampe(R){
   let rad=100, W=0,H=0, x=0,y=0, tx=0,ty=0, bewegt=false, an=true, t0=performance.now(), start=t0, zuletzt=t0, raf=0;
   function mass(){
     const b=R.getBoundingClientRect(), m=svg.getScreenCTM(); W=b.width; H=b.height; rad=Math.max(74,Math.min(150,Math.min(W,H)*.2));
-    const q=devicePixelRatio||1, d=Math.round(rad*2.1*q)/q; ki.style.cssText=`left:${-d}px;top:${-d}px;width:${2*d}px;height:${2*d}px`;
+    const d=rad*2.1/3, T=(Math.hypot(W,H)+30)/3, p=f=>(d*f).toFixed(1)+"px"; /* eine Fläche ohne Naht, dreifach vergrößert */ ki.style.cssText=`left:${-T}px;top:${-T}px;width:${2*T}px;height:${2*T}px;background:radial-gradient(circle,rgba(255,226,150,.2) 0,rgba(255,206,110,.12) ${p(.38)},rgba(120,80,40,.3) ${p(.58)},rgba(9,14,46,.8) ${p(.8)},rgba(9,14,46,.965) ${p(1)})`;
     S.forEach(s=>{ s.x=m.a*s.p.x+m.e-b.left; s.y=m.d*s.p.y+m.f-b.top; R.querySelectorAll(`[data-i="${s.i}"]`).forEach(e=>{ e.style.cssText+=`;left:${s.x}px;top:${s.y}px;font-size:${s.p.g*m.a}px;--dreh:${s.p.d}deg`; }); });
     griff.style.left=W/2+"px"; griff.style.top=(H-58)+"px"; griff.style.transformOrigin="50% 100%";
     if(!bewegt){ const M=[m.a*330+m.e-b.left, m.d*770+m.f-b.top]; x=tx=M[0]; y=ty=M[1]; }
@@ -820,7 +820,7 @@ function taschenlampe(R){
     if(!an) return; const dt=Math.min(.05,(t-t0)/1000); t0=t;
     if(!bewegt){ const q=(t-start)/1000; tx+=Math.cos(q*1.4)*.5; ty+=Math.sin(q*1.9)*.25; }
     const e=1-Math.pow(.0008,dt); x+=(tx-x)*e; y+=(ty-y)*e;
-    const dp=devicePixelRatio||1; kegel.style.transform=`translate(${Math.round(x*dp)/dp}px,${Math.round(y*dp)/dp}px)`;
+    kegel.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(3)`;
     const gx=W/2, gy=H+80, w=Math.atan2(x-gx,gy-y); griff.style.transform=`rotate(${w}rad)`;
     if(bewegt) S.forEach(s=>{ if(s.da) return; const nah=Math.hypot(s.x-x,s.y-y)<rad*.95; s.l=Math.max(0,s.l+(nah?dt/.55:-dt/3)); if(s.l>0||s.war){ s.g.style.opacity=Math.min(1,s.l*.8); s.war=s.l>0; } if(s.l>=1) gefunden(s); });
     if(t-zuletzt>14000){ zuletzt=t-8000; const s=S.find(q=>!q.da); if(s){ s.g.classList.remove("ruf"); void s.g.offsetWidth; s.g.classList.add("ruf"); } }
