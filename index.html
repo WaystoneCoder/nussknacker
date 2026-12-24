@@ -40,6 +40,7 @@ const GUTSCHEIN = {
   --text:"Alegreya Sans",system-ui,sans-serif; --zier:"Grenze Gotisch","Alegreya Sans",serif;
 }
 *{box-sizing:border-box}
+html,body{overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;background:var(--nacht)}
 body{margin:0;background:var(--nacht);color:var(--schnee);font:400 18px/1.35 var(--text);min-height:100svh;overflow-x:hidden}
 h1,h2,p,ul{margin:0;padding:0}
@@ -114,7 +115,6 @@ svg.gross{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .person.passt-nicht{background:#7b1f33}
 .fuss{text-align:center;padding-top:10px}
 
-@media(max-width:899px){#spiel.klein{--board:min(100vw - 12px,45svh);--board:round(down, min(100vw - 12px,45svh), 2px)}.klein #dach{display:none}.klein .buehne{padding-top:8px}}
 .panel{width:min(100vw - 32px,560px);margin:10px auto 0}
 .panel h2{font:600 38px/.98 var(--zier);margin-bottom:10px;text-wrap:balance}
 .panel p{margin-bottom:16px;font-size:20px}
@@ -235,6 +235,29 @@ dialog ul{list-style:none;margin-bottom:18px}dialog li{padding:8px 0;border-top:
 #gutschein .knopf{font-size:18px;padding:10px 18px 11px}
 .los .unten{animation:text2 .8s 8s both}
 
+@media(max-width:899px){
+  /* Oben steht alles fest, nur .rechts scrollt */
+  :root{--board:min(100vw - 12px,50svh);--board:round(down, min(100vw - 12px,50svh), 2px)}
+  #spiel{position:fixed;inset:0;padding:0;overflow:hidden}
+  .haus{display:flex;flex-direction:column;height:100%}
+  #dach,.buehne{flex:none}
+  .buehne{position:relative;background:none;padding-bottom:4px}
+  #dach{height:24px;overflow:hidden;display:flex;align-items:flex-end;margin-bottom:-2px}
+  #spiel .dach{flex:none;margin:0 auto}
+  .werkzeug{margin-top:8px}
+  .meldung{min-height:23px;margin-top:7px}
+  .rechts{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:8px 0 calc(24px + env(safe-area-inset-bottom));scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 30px),transparent)}
+  .rechts::-webkit-scrollbar{display:none}
+  .akte{gap:2px}
+  .person{grid-template-columns:50px 1fr;gap:12px;padding:4px 10px 4px 6px}
+  .akte .fenster{width:50px;height:54px;border-radius:25px 25px 3px 3px}
+  .fuss{padding-top:4px}
+  #spiel.klein{--board:min(100vw - 12px,39svh);--board:round(down, min(100vw - 12px,39svh), 2px)}
+  .klein .rechts{-webkit-mask-image:none;mask-image:none}
+  .klein .panel{margin-top:4px}
+}
+@media(max-width:899px) and (max-height:819.98px){#dach text{display:none}}
+@media(max-width:899px) and (min-height:820px){#dach{height:auto;overflow:visible;padding-top:6px}}
 @media(min-width:900px){
   :root{--board:min(54vw,100svh - 246px,660px);--board:round(down, min(54vw,100svh - 246px,660px), 2px)}
   .haus{display:grid;grid-template-columns:var(--board) minmax(340px,470px);column-gap:64px;justify-content:center;align-items:start}
@@ -671,7 +694,7 @@ const schnee = (() => {
   function mass(){ const d=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0); const n=Math.min(110,Math.round(W*H/7000)); F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.3,v:14+Math.random()*30,s:Math.random()*6})); if(ruhig) malen(0); }
   function malen(dt){ x.clearRect(0,0,W,H); x.fillStyle="#fff"; for(const f of F){ f.y+=f.v*dt; f.s+=dt; f.x+=Math.sin(f.s)*8*dt; if(f.y>H+4){f.y=-4;f.x=Math.random()*W;} x.globalAlpha=.25+f.r*.2; x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); } }
   function lauf(t){ if(!an) return; malen(Math.min(.05,(t-t0)/1000)); t0=t; id=requestAnimationFrame(lauf); }
-  addEventListener("resize",mass); mass();
+  addEventListener("resize",()=>{ if(innerWidth!==W||innerHeight>H+140) mass(); }); mass();
   return (ein,vorn) => { if(vorn) $("#start").insertBefore(c,$(".untertitel")); else document.body.prepend(c); c.hidden=!ein; if(ein&&!an&&!ruhig){ an=true; t0=performance.now(); id=requestAnimationFrame(lauf); } if(!ein){ an=false; cancelAnimationFrame(id); } };
 })();
 
@@ -874,7 +897,7 @@ function phase(los){
   if (p!=="zimmer"&&lampe){ lampe.stop(); lampe=null; }
   schnee(p==="start"||spiel||p==="nuss",p==="start");
   ["#akte","#werkzeug","#meldung","#fuss"].forEach(s=>$(s).hidden=p!=="spiel"); $("#panel").hidden=!spiel||p==="spiel";
-  scrollTo(0,0);
+  scrollTo(0,0); $(".rechts").scrollTop=0;
   if (p==="start") intro(0);
   if (spiel) zeichne();
   const E=$("#panel");
