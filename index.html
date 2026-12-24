@@ -16,10 +16,12 @@
 <script>
 /* ------------------------------------------------------------------
    HIER ANPASSEN: Text auf dem Gutschein. Leere Felder werden weggelassen.
-   "wort" sind die fünf Leuchtbuchstaben im Zimmer.
+   "wort" sind die fünf Leuchtbuchstaben, die den Safe öffnen.
+   "zettel" steht auf dem Zettel an der Nuss.
 ------------------------------------------------------------------- */
 const GUTSCHEIN = {
-  wort:  "HAZEL",
+  wort:   "HASEL",
+  zettel: "Hazel",
   oben:  "Dein Gutschein für die Show von",
   name:  ["Hazel", "Brugger"],
   details: ["Good Evening Europe", "Sonntag, 14. März 2027", "CCH Hamburg, Saal 1", "Beginn 18 Uhr, Einlass 17 Uhr"],
@@ -551,8 +553,8 @@ function bibliothek(){
   ${num(536,936,3)}${num(262,962,1)}${num(488,700,2)}`;
 }
 /* ---------- Nuss ---------- */
-function nussBild(wort){
-  const nuss='<use href="#nuss-ganz"/>', w=(wort[0]+wort.slice(1).toLowerCase()).replace("z",'<tspan fill="#c4222e">z</tspan>');
+function nussBild(wort,name){
+  const nuss='<use href="#nuss-ganz"/>', w=name.replace("z",'<tspan fill="#c4222e">z</tspan>');
   const form='<path d="M0-5L11-23H96q4 0 4 4V19q0 4-4 4H11L0 5z" fill="#fdf6e3" stroke="#8b5730" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="0" r="3.400" fill="#8b5730"/>';
   const zettel=`<g class="zettel"><path d="M0-49C10-72 44-70 60-34" fill="none" stroke="#c4222e" stroke-width="2.600" stroke-linecap="round"/><g transform="translate(50 -34) rotate(9)"><g class="z-hinten">${form}<path d="M26-8h58M26 2h58M26 12h34" stroke="#d9c7a0" stroke-width="2.500" stroke-linecap="round"/></g><g class="z-vorn">${form}<text x="57" y="11" text-anchor="middle" font-family="Grenze Gotisch" font-weight="700" font-size="35" fill="#1b2c5c">${w}</text></g></g></g>`;
   const z=zufall(31), AZ="ABCDEFGHIJKLMNOPQRSTUVWXYZ", n=wort.length, b=96, x0=400-(n*b-12)/2;
@@ -811,7 +813,7 @@ function taschenlampe(R){
     const f=$$(".faecher b")[s.i]; f.textContent=WORT[s.i]; f.classList.add("voll"); f.setAttribute("aria-label",WORT[s.i]);
     const n=S.filter(q=>!q.da).length;
     if (n) { $("#l-text").textContent = n===4 ? "Die Farbe glüht nach. Da ist noch mehr." : n===1 ? "Einer fehlt noch." : `Noch ${n===3?"drei":"zwei"}.`; return; }
-    $("#zimmer").classList.add("fertig"); $("#l-text").textContent="Das ist das Wort.";
+    $("#zimmer").classList.add("fertig"); $("#l-text").textContent="Hasel. Das ist das Wort.";
     setTimeout(()=>{ if(!an) return; const b=document.createElement("button"); b.className="knopf"; b.textContent="Safe öffnen"; b.onclick=()=>{ z.phase="nuss"; sichern(); phase(); }; $("#leiste").append(b); },1000);
   }
   function lauf(t){
@@ -833,13 +835,13 @@ function taschenlampe(R){
 let bisse=0;
 function nussSzene(){
   const B=$("#nussbild"), T=$("#n-titel"), X=$("#n-text"), W=$("#n-weiter"), K=$("#nk-taste"); bisse=0;
-  $("#nuss").className=""; void $("#nuss").offsetWidth; $("#nuss").className="s1"; B.innerHTML=nussBild(WORT); T.textContent=""; X.textContent=""; W.hidden=true; K.hidden=true;
-  setTimeout(()=>{ if(z.phase!=="nuss") return; T.textContent="Eine Haselnuss?"; X.textContent="Ein ganzer Safe für eine Nuss. Aber da hängt ein Zettel dran."; },5500);
+  $("#nuss").className=""; void $("#nuss").offsetWidth; $("#nuss").className="s1"; B.innerHTML=nussBild(WORT,GUTSCHEIN.zettel); T.textContent=""; X.textContent=""; W.hidden=true; K.hidden=true;
+  setTimeout(()=>{ if(z.phase!=="nuss") return; T.textContent="Eine Haselnuss."; X.textContent="Klar, Hasel. Aber ein ganzer Safe dafür? Da hängt noch ein Zettel dran."; },5500);
   for(let i=0;i<WORT.length;i++) setTimeout(()=>{ if(z.phase==="nuss"&&bisse===0) ton("klick"); },1350+i*420);
   setTimeout(()=>{ if(z.phase==="nuss"&&bisse===0){ ton("glut"); summen(30); } },3500);
   setTimeout(()=>{ if(z.phase!=="nuss") return; W.hidden=false; W.textContent="Zettel umdrehen"; W.onclick=()=>{
     W.hidden=true; T.textContent="Ah ne, Moment."; X.textContent=""; $("#nuss").className="s1 lupe";
-    setTimeout(()=>{ if(z.phase!=="nuss") return; X.textContent=`Hier steht ${WORT[0]+WORT.slice(1).toLowerCase()}${WORT.includes("Z")?". Mit z.":"."}`; W.textContent="Nuss knacken"; W.hidden=false; W.onclick=knacken; },1500);
+    setTimeout(()=>{ if(z.phase!=="nuss") return; X.textContent=`Hier steht gar nicht Hasel. Hier steht ${GUTSCHEIN.zettel}, mit z.`; W.textContent="Nuss knacken"; W.hidden=false; W.onclick=knacken; },1500);
   };
   const knacken=()=>{
     W.hidden=true; T.textContent="Da hilft nur einer"; X.textContent=""; $("#nuss").className="s2";
